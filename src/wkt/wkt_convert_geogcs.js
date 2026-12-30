@@ -10,7 +10,9 @@ function wkt_convert_geogcs(geogcs, opts) {
       rf = spheroid[2],
       str, pm;
 
-  wkt_check_units(geogcs.UNIT, 'degree');
+  if (!(opts && opts.projected && wkt_is_grad(geogcs.UNIT))) {
+    wkt_check_units(geogcs.UNIT, 'degree');
+  }
   if (aux_sphere) {
     // TODO: in addition to semimajor, ESRI supports spheres based on
     //   semiminor and authalic radii; could support these
@@ -31,7 +33,7 @@ function wkt_convert_geogcs(geogcs, opts) {
 
   pm = geogcs.PRIMEM ? geogcs.PRIMEM[1] : 0;
   if (pm > 0 || pm < 0) {
-    str += ' +pm=' + pm; // assuming degrees
+    str += ' +pm=' + pm; // in degrees, even if UNIT is grads
   }
   return str;
 }
@@ -89,8 +91,12 @@ function wkt_harmonize_geo_name(name) {
   return (name || '').replace(/^(GCS|D)_/i, '').replace(/[ _]/g, '').toLowerCase();
 }
 
+function wkt_is_grad(UNIT) {
+  return !!UNIT && /^(grads?|gons?)$/i.test(UNIT[0]);
+}
+
 function wkt_check_units(UNIT, expect) {
   if (UNIT && UNIT[0].toLowerCase() != expect) {
-    wkt_error("unexpected geographic units: " + geogcs.UNIT[0]);
+    wkt_error("unexpected geographic units: " + UNIT[0]);
   }
 }

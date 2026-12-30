@@ -1,9 +1,13 @@
 
 
+/* @requires wkt_convert_geogcs */
+
 function wkt_get_unit_defn(projcs) {
   // TODO: consider using unit names
   return {
-    to_meter: projcs.UNIT[1]
+    to_meter: projcs.UNIT[1],
+    // angular parameters use the units of the geographic CRS
+    grads: !!projcs.GEOGCS && wkt_is_grad(projcs.GEOGCS.UNIT)
   };
 }
 

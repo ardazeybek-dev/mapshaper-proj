@@ -25,7 +25,7 @@ function wkt_projcs_converter(o) {
   return function(projcs) {
     var projStr = o.PROJECTION(projcs);
     var paramStr = o.PARAMETER(projcs);
-    var geogStr = o.GEOGCS ? o.GEOGCS(projcs) : wkt_convert_geogcs(projcs.GEOGCS);
+    var geogStr = o.GEOGCS ? o.GEOGCS(projcs) : wkt_convert_geogcs(projcs.GEOGCS, {projected: true});
     var unitStr = wkt_convert_unit(projcs);
     return [projStr, paramStr, geogStr, unitStr, '+no_defs'].filter(function(s) {return !!s;}).join(' ');
   };

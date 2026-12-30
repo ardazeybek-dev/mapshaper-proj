@@ -88,6 +88,8 @@ function wkt_convert_parameter(defn, value, unitDefn) {
       type = defn[2];
   if (type == 'm') {
     value *= unitDefn.to_meter;
+  } else if (type != 'f' && unitDefn.grads) {
+    value = +(value * 0.9).toPrecision(15); // convert to degrees
   }
   if (WKT_OMIT_DEFAULTS) {
     if ('x_0,y_0,lat_0,lon_0'.indexOf(name) > -1 && value === 0 ||

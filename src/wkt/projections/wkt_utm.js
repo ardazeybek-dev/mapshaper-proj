@@ -10,7 +10,14 @@ var WKT_UTM = /UTM_zone_([0-9]{1,2})(N|S)/i;
 var WKT_UPS = /UPS_(North|South)/i;
 
 function wkt_is_utm(projcs) {
-  return WKT_UTM.test(wkt_name_to_slug(projcs.NAME));
+  return WKT_UTM.test(wkt_name_to_slug(projcs.NAME)) && wkt_has_utm_easting(projcs);
+}
+
+// Some variants of UTM add the zone number to the false easting,
+// e.g. "ETRS89 / UTM zone 32N (zE-N)" has a false easting of 32500000
+function wkt_has_utm_easting(projcs) {
+  var x0 = wkt_get_parameter_value(projcs, 'false_easting');
+  return x0 === null || fabs(x0 * wkt_get_unit_defn(projcs).to_meter - 500000) < 1;
 }
 
 function wkt_is_ups(projcs) {

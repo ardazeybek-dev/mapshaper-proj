@@ -26,7 +26,9 @@ var files = [
   ['tmerc_epsg2393_ogc.prj', '+proj=tmerc +lon_0=27 +x_0=3500000 +ellps=intl +towgs84=-96.062,-82.428,-121.753,4.801,0.345,-1.376,1.496 +no_defs'],
   // ESRI wkt from epsg is missing wgs84 params -- test fails
   // ['tmerc_epsg2393_esri.prj', '+proj=tmerc +lon_0=27 +x_0=3500000 +ellps=intl +towgs84=-96.062,-82.428,-121.753,4.801,0.345,-1.376,1.496 +no_defs'],
-  ['g33_dotacional_educacion_escuelas.prj', '+proj=lcc +lon_0=-66.43333333333334 +lat_0=17.833333333333332 +lat_1=18.433333333333334 +x_0=200000 +y_0=200000 +lat_2=18.033333333333335 +ellps=GRS80 +no_defs']
+  ['g33_dotacional_educacion_escuelas.prj', '+proj=lcc +lon_0=-66.43333333333334 +lat_0=17.833333333333332 +lat_1=18.433333333333334 +x_0=200000 +y_0=200000 +lat_2=18.033333333333335 +ellps=GRS80 +no_defs'],
+  // UTM with the zone number added to the false easting (EPSG:4647)
+  ['etrs89_utm_32N_zone_prefix_ogc.prj', '+proj=tmerc +lon_0=9 +k_0=0.9996 +x_0=32500000 +ellps=GRS80 +no_defs']
 ];
 
 describe('proj4 -> WKT -> proj4', function () {
@@ -60,5 +62,17 @@ describe('WKT -> proj4', function() {
       }
       assert.equal(output, expect);
     })
+  })
+
+  it('angular parameters in grads are converted to degrees (EPSG:27572)', function() {
+    var wkt = fs.readFileSync('test/prj/ntf_paris_lambert_zone_ii_esri.prj', 'utf8');
+    assert.equal(wkt_to_proj4(wkt), '+proj=lcc +x_0=600000 +y_0=2200000 +k_0=0.99987742 +lat_1=46.8 ' +
+      '+a=6378249.2 +rf=293.466021293627 +pm=2.33722917 +no_defs');
+  })
+
+  it('geographic coordinates in grads are not supported', function() {
+    var wkt = 'GEOGCS["NTF (Paris)",DATUM["NTF_Paris",SPHEROID["Clarke 1880 (IGN)",6378249.2,293.466021293627]],' +
+      'PRIMEM["Paris",2.33722917],UNIT["grad",0.0157079632679489]]';
+    assert.throws(function() {wkt_to_proj4(wkt);}, /unexpected geographic units: grad/);
   })
 })
