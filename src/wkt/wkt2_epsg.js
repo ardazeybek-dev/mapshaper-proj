@@ -44,7 +44,7 @@ var wkt2_method_table = {
   1041: {wkt1: 'Krovak', special: 'krovak_north'},
   // Oblique Mercator -- Hotine / Swiss
   9812: {wkt1: 'Hotine_Oblique_Mercator'},
-  9815: {special: 'somerc'}, // Hotine Oblique Mercator variant B; PROJ uses +proj=somerc
+  9815: {wkt1: 'Oblique_Mercator', special: 'somerc'}, // Hotine Oblique Mercator variant B; +proj=somerc if the azimuth is 90
   // Van der Grinten (no standard EPSG code, uses generic)
   // Equirectangular / Plate Carree
   9825: {wkt1: 'Plate_Carree'}, // Pseudo Plate Carree -- approximate

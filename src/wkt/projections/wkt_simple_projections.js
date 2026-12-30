@@ -27,7 +27,7 @@
 // Add simple conversion functions
 // optional third field gives alternate parameters (defined in wkt_parameters.js)
 [
-  ['aitoff', 'Aitoff', 'lat1'],
+  ['aitoff', 'Aitoff'],
   ['aea', 'Albers_Conic_Equal_Area,Albers', 'lat_1,lat_2'],
   ['aeqd', 'Azimuthal_Equidistant'],
   ['bonne', 'Bonne', 'lat_1'],

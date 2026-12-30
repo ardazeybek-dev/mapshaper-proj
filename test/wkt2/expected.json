@@ -89,6 +89,11 @@
       "proj4_expected": "+proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +ellps=bessel +no_defs",
       "notes": "Krovak (method 1041). WKT2 fixture has no BOUNDCRS so no TOWGS84 is emitted. Uses the direct-Proj4 special path."
     },
+    "8065": {
+      "proj4_epsg_io": "+proj=omerc +lat_0=32.25 +lonc=-111.4 +alpha=45 +gamma=45 +k=1.00011 +x_0=48768 +y_0=243840 +ellps=GRS80 +units=ft +no_defs +type=crs",
+      "proj4_expected": "+proj=omerc +lat_0=32.25 +lonc=-111.4 +alpha=45 +gamma=45 +k_0=1.00011 +x_0=48768 +y_0=243840 +ellps=GRS80 +to_meter=0.3048 +no_defs",
+      "notes": "Pima County, Arizona. Hotine Oblique Mercator variant B (method 9815) with an azimuth of 45, which can't be converted to +proj=somerc."
+    },
     "3395": {
       "proj4_epsg_io": "+proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs",
       "proj4_expected": "+proj=merc +datum=WGS84 +no_defs",

@@ -268,7 +268,7 @@ function wkt2_normalize_projcs(node) {
   // the WKT1 adapter chain.
   if (method.special === 'aux_sphere') {
     projcs._direct_proj4 = wkt2_build_popular_visualisation_proj4(projcs);
-  } else if (method.special === 'somerc') {
+  } else if (method.special === 'somerc' && wkt2_is_swiss_oblique_mercator(projcs)) {
     projcs._direct_proj4 = wkt2_build_somerc_proj4(projcs);
   } else if (method.special === 'krovak' || method.special === 'krovak_north') {
     projcs._direct_proj4 = wkt2_build_krovak_proj4(projcs, method.special === 'krovak_north');
@@ -416,6 +416,14 @@ function wkt2_build_popular_visualisation_proj4(projcs) {
   if (y_0) parts.push('+y_0=' + y_0);
   parts.push('+no_defs');
   return parts.join(' ');
+}
+
+// Hotine Oblique Mercator variant B is only equivalent to somerc if the initial
+// line has an azimuth of 90 degrees
+function wkt2_is_swiss_oblique_mercator(projcs) {
+  var azimuth = wkt2_find_param_by_name(projcs, 'azimuth');
+  var angle = wkt2_find_param_by_name(projcs, 'rectified_grid_angle');
+  return (azimuth == null || azimuth == 90) && (angle == null || angle == 90);
 }
 
 function wkt2_build_somerc_proj4(projcs) {
