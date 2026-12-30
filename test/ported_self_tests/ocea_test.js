@@ -36,4 +36,16 @@ describe('ocea.js', function () {
 
   helpers.fwd_test(sargs, fwd_in, s_fwd_expect);
   helpers.inv_test(sargs, inv_in, s_inv_expect);
+
+  // one point and an azimuth: the point is on the central line (y = 0);
+  // expected values are from PROJ
+  var alpha_args = "+proj=ocea +R=6371000 +lat_0=40 +lonc=20 +alpha=30";
+  var geo = [[20, 40], [60, 50], [-30, -20]];
+  var xy = [
+    [15111911.732011, 0],
+    [12123629.819697, 1418594.550119],
+    [23480368.780397, -1900308.107974]
+  ];
+  helpers.fwd_test(alpha_args, geo, xy, 1e-5);
+  helpers.inv_test(alpha_args, xy, geo, 1e-9);
 });

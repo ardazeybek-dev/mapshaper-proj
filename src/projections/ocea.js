@@ -1,7 +1,7 @@
 pj_add(pj_ocea, 'ocea', 'Oblique Cylindrical Equal Area', 'Cyl, Sph lonc= alpha= or\nlat_1= lat_2= lon_1= lon_2=');
 
 function pj_ocea(P) {
-  var phi_0 = 0,
+  var phi_0 = P.phi0,
       phi_1, phi_2, lam_1, lam_2, lonz, alpha,
       rok, rtk, sinphi, cosphi, singam, cosgam;
   rok = 1 / P.k0;
@@ -9,10 +9,10 @@ function pj_ocea(P) {
   /*If the keyword "alpha" is found in the sentence then use 1point+1azimuth*/
   if (pj_param(P.params, "talpha")) {
     /*Define Pole of oblique transformation from 1 point & 1 azimuth*/
-    alpha   = pj_param(P.params, "ralpha");
+    alpha   = pj_param(P.params, "ralpha") + M_PI;
     lonz = pj_param(P.params, "rlonc");
     /*Equation 9-8 page 80 (http://pubs.usgs.gov/pp/1395/report.pdf)*/
-    singam = atan(-cos(alpha)/(-sin(phi_0) * sin(alpha))) + lonz;
+    singam = atan2(-cos(alpha), -sin(phi_0) * sin(alpha)) + lonz;
     /*Equation 9-7 page 80 (http://pubs.usgs.gov/pp/1395/report.pdf)*/
     sinphi = asin(cos(phi_0) * sin(alpha));
   /*If the keyword "alpha" is NOT found in the sentence then use 2points*/
