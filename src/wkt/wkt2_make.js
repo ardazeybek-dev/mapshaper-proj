@@ -131,11 +131,11 @@ var wkt2_make_method_defs = {
   Equidistant_Conic:           {name: 'Equidistant Conic',
                                 params: ['tm_lat_0', 'tm_lon_0', 'lcc2_sp1', 'lcc2_sp2', 'tm_fe', 'tm_fn']},
   Equirectangular:             {name: 'Equidistant Cylindrical', epsg: 1028,
-                                params: ['ps_sp', 'tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['merc2_sp1', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Equidistant_Cylindrical:     {name: 'Equidistant Cylindrical', epsg: 1028,
-                                params: ['ps_sp', 'tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['merc2_sp1', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Plate_Carree:                {name: 'Equidistant Cylindrical', epsg: 1028,
-                                params: ['ps_sp', 'tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['merc2_sp1', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Mollweide:                   {name: 'Mollweide',
                                 params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
   Sinusoidal:                  {name: 'Sinusoidal',
@@ -151,15 +151,15 @@ var wkt2_make_method_defs = {
   Aitoff:                      {name: 'Aitoff',
                                 params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
   Bonne:                       {name: 'Bonne', epsg: 9827,
-                                params: ['tm_lat_0', 'tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['sp1_lat_0', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Cylindrical_Equal_Area:      {name: 'Lambert Cylindrical Equal Area', epsg: 9835,
-                                params: ['ps_sp', 'tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['merc2_sp1', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Gall_Stereographic:          {name: 'Gall Stereographic',
                                 params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
   Miller_Cylindrical:          {name: 'Miller Cylindrical',
                                 params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
   Loximuthal:                  {name: 'Loximuthal',
-                                params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['sp1_lat_0', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   New_Zealand_Map_Grid:        {name: 'New Zealand Map Grid', epsg: 9811,
                                 params: ['tm_lat_0', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Vertical_Near_Side_Perspective: {name: 'Vertical Perspective', epsg: 9838,
@@ -169,9 +169,9 @@ var wkt2_make_method_defs = {
   Van_der_Grinten_I:           {name: 'Van der Grinten I',
                                 params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
   Winkel_Tripel:               {name: 'Winkel Tripel',
-                                params: ['ps_sp', 'tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['merc2_sp1', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Winkel_I:                    {name: 'Winkel I',
-                                params: ['ps_sp', 'tm_lon_0', 'tm_fe', 'tm_fn']},
+                                params: ['merc2_sp1', 'tm_lon_0', 'tm_fe', 'tm_fn']},
   Winkel_II:                   {name: 'Winkel II',
                                 params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
   Eckert_I:                    {name: 'Eckert I', params: ['tm_lon_0', 'tm_fe', 'tm_fn']},
@@ -237,7 +237,12 @@ var wkt2_make_param_defs = {
 
   merc2_sp1: {wkt1: 'standard_parallel_1', wkt2: 'Latitude of 1st standard parallel', epsg: 8823, unit: 'angle', default: 0},
 
-  ps_sp:     {wkt1: 'standard_parallel_1', wkt2: 'Latitude of standard parallel',  epsg: 8832, unit: 'angle',  default: 0},
+  // Bonne and Loximuthal: +lat_1 is the latitude of natural origin
+  sp1_lat_0: {wkt1: 'standard_parallel_1', wkt2: 'Latitude of natural origin',     epsg: 8801, unit: 'angle',  default: 0},
+
+  // The WKT1 maker writes +lat_ts of polar stereographic as latitude_of_origin
+  ps_sp:     {wkt1: 'standard_parallel_1', wkt2: 'Latitude of standard parallel',  epsg: 8832, unit: 'angle',  default: 0,
+              wkt1_fallback: 'latitude_of_origin'},
   ps_lon_0:  {wkt1: 'central_meridian',    wkt2: 'Longitude of origin',            epsg: 8833, unit: 'angle',  default: 0},
 
   omerc_lat_0:{wkt1: 'latitude_of_center', wkt2: 'Latitude of projection centre',  epsg: 8811, unit: 'angle',  default: 0,
@@ -562,6 +567,10 @@ function wkt2_make_projcrs(P) {
   var projcs = wkt_make_projcs(P).PROJCS;
   var wkt1Name = projcs.PROJECTION;
   var def = wkt2_make_method_defs[wkt1Name];
+  if (wkt1Name == 'Polar_Stereographic' && !wkt2_has_polar_origin(projcs.PARAMETER)) {
+    // latitude_of_origin is the standard parallel (variant B)
+    def = wkt2_make_method_defs.Stereographic_North_Pole;
+  }
   if (!def) {
     wkt_error('wkt2_from_proj4: unsupported WKT1 projection: ' + wkt1Name);
   }
@@ -576,6 +585,11 @@ function wkt2_make_projcrs(P) {
   node.push(['AXIS', '(E)', 'east', ['ORDER', 1], unit]);
   node.push(['AXIS', '(N)', 'north', ['ORDER', 2], unit]);
   return node;
+}
+
+function wkt2_has_polar_origin(params) {
+  var lat = wkt2_find_wkt1_param(params, wkt2_make_param_defs.tm_lat_0);
+  return lat !== null && fabs(fabs(lat) - 90) < 1e-9;
 }
 
 function wkt2_make_direct_projcrs(P, name, conv) {

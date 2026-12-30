@@ -77,17 +77,18 @@ function wkt_make_utm_params(P) {
     ["latitude_of_origin", 0],
     ["central_meridian", lon0],
     ["scale_factor", P.k0],
-    ["false_easting", P.x0],
-    ["false_northing", P.y0]
+    // P.x0 and P.y0 are in meters, WKT uses the units of the projection
+    ["false_easting", P.x0 / P.to_meter],
+    ["false_northing", P.y0 / P.to_meter]
   ];
 }
 
 function wkt_make_ups_params(P) {
   return [
-    ["latitude_of_origin", -90],
+    ["latitude_of_origin", pj_param(P.params, 'tsouth') ? -90 : 90],
     ["central_meridian", 0],
     ["scale_factor", 0.994],
-    ["false_easting", 2000000],
-    ["false_northing", 2000000]
+    ["false_easting", 2000000 / P.to_meter],
+    ["false_northing", 2000000 / P.to_meter]
   ];
 }

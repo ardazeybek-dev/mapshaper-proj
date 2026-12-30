@@ -264,6 +264,13 @@ function wkt2_normalize_projcs(node) {
     }
   }
 
+  // The latitude of natural origin of these projections is +lat_1
+  if (method.wkt1 == 'Bonne' || method.wkt1 == 'Loximuthal') {
+    params.forEach(function(param) {
+      if (param[0] === 'latitude_of_origin') param[0] = 'standard_parallel_1';
+    });
+  }
+
   // Special cases: return a direct Proj4 string instead of going through
   // the WKT1 adapter chain.
   if (method.special === 'aux_sphere') {
