@@ -40,4 +40,21 @@ describe('omerc.js', function () {
     helpers.inv_test(eargs, inv_in, e_inv_expect);
   })
 
+  describe('azimuth of 90 degrees', function () {
+    // Swiss LV95 (EPSG:2056) as defined in .prj files; expected values are from PROJ
+    var swiss = '+proj=omerc +lat_0=46.9524055555556 +lonc=7.43958333333333 +alpha=90 ' +
+      '+x_0=2600000 +y_0=1200000 +ellps=bessel';
+    var geo = [[7.43958333333333, 46.9524055555556], [8.54, 47.37]];
+    var xy = [[2600000, 1200000], [2683103.162020, 1247004.056877]];
+
+    helpers.fwd_test(swiss, geo, xy, 1e-4);
+    helpers.inv_test(swiss, xy, geo, 1e-9);
+
+    // the center is projected to the false origin at any latitude
+    for (var lat = -80; lat <= 80; lat += 10) {
+      helpers.fwd_test('+proj=omerc +ellps=GRS80 +lonc=20 +alpha=90 +lat_0=' + lat,
+        [[20, lat]], [[0, 0]], 1e-4);
+    }
+  })
+
 });

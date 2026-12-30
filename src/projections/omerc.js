@@ -66,7 +66,9 @@ function pj_omerc(P) {
           gamma = alpha_c;
     } else
         alpha_c = asin(D*sin(gamma0 = gamma));
-    P.lam0 = lamc - asin(0.5 * (F - 1 / F) * tan(gamma0)) / B;
+    // Same as asin(0.5 * (F - 1 / F) * tan(gamma0)), which is NaN or inaccurate if
+    // alpha is 90, because rounding errors move the argument away from 1
+    P.lam0 = lamc - atan2(0.5 * (F - 1 / F) * sin(alpha_c), D * fabs(cos(alpha_c))) / B;
   } else {
     H = pow(pj_tsfn(phi1, sin(phi1), P.e), B);
     L = pow(pj_tsfn(phi2, sin(phi2), P.e), B);
