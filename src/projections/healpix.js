@@ -463,7 +463,8 @@ function pj_healpix(P, rhealpix) {
     }
     v_min_c = vector_sub(v, c);
     ret_dot = dot_product(tmpRot, v_min_c);
-    a = [-3 * M_FORTPI + ((!inverse) ? 0 : capmap.cn) * M_HALFPI, M_HALFPI];
+    a = [-3 * M_FORTPI + ((!inverse) ? pole : capmap.cn) * M_HALFPI,
+        capmap.region == 'north' ? M_HALFPI : -M_HALFPI];
     vector = vector_add(ret_dot, a);
     xy.x = vector[0];
     xy.y = vector[1];

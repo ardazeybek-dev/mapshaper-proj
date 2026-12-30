@@ -93,6 +93,19 @@ describe('healpix.js', function () {
     helpers.inv_test(sargs, inv_in, s_inv_expect);
     helpers.fwd_test(eargs, fwd_in, e_fwd_expect);
     helpers.inv_test(eargs, inv_in, e_inv_expect);
+
+    // points in both polar squares; expected values are from PROJ
+    var squares = "+proj=rhealpix +R=6371000 +north_square=1 +south_square=2";
+    var geo = [[143, -50], [-100, -70], [20, 60], [-150, 80], [10, -20]];
+    var xy = [
+      [9195805.698016, -10752793.886723],
+      [3348387.245467, -12135894.838273],
+      [-1831507.556574, 8245174.429993],
+      [-6072012.397505, 10363623.630844],
+      [1111949.266446, -2567086.070494]
+    ];
+    helpers.fwd_test(squares, geo, xy, 1e-5);
+    helpers.inv_test(squares, xy, geo, 1e-9);
   })
 
 });
