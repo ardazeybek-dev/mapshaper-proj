@@ -21,7 +21,10 @@ function pj_merc(P) {
     }
     P.inv = e_inv;
     P.fwd = e_fwd;
-  } else {
+  } else { // sphere
+    if (is_phits) {
+      P.k0 = cos(phits);
+    }
     P.inv = s_inv;
     P.fwd = s_fwd;
   }
